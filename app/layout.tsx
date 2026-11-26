@@ -17,6 +17,12 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.unbancodeideas.com"),
+  // Versión canónica de cada página: la de www, que es donde vive producción.
+  // './' se resuelve contra la ruta de cada página (no contra la portada).
+  // Sin esto Google veía www y sin-www como duplicados (Search Console, nov 2026).
+  alternates: {
+    canonical: "./",
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -43,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Banco de Ideas",
     description: "Tu banco de ideas potenciado con IA. Espacio público de bisociaciones colectivas y espacio privado personal. Captura, analiza y conecta conceptos para innovar.",
-    url: "https://unbancodeideas.com",
+    url: "https://www.unbancodeideas.com",
     siteName: "Banco de Ideas",
     locale: "es_ES",
     type: "website",
