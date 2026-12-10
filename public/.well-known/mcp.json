@@ -34,5 +34,8 @@
                 "banco-de-ideas-mcp"
             ]
         }
-    }
+    },
+    "resources_note": "Los resources sólo los sirve el paquete stdio (npm); el servidor remoto /mcp expone solo herramientas.",
+    "title": "Banco de Ideas",
+    "icon": "https://www.unbancodeideas.com/icons/icon-512.png"
 }
