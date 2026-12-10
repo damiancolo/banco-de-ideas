@@ -149,7 +149,7 @@ export async function GET(request: Request) {
                         },
                     },
                 },
-                { $match: { host: { $nin: OWN_HOSTS } } },
+                { $match: { host: { $nin: OWN_HOSTS, $not: /\.vercel\.app$/ } } },
                 { $group: { _id: '$host', count: { $sum: 1 } } },
                 { $sort: { count: -1 as const } },
                 { $limit: 10 },
