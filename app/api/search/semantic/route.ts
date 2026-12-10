@@ -1,6 +1,7 @@
 import { NextResponse, after } from 'next/server';
 import { connectDB } from '@/lib/mongodb';
 import Idea from '@/lib/models/Idea';
+import { SOLO_PUBLICAS } from '@/lib/db';
 import { generateEmbedding, cosineSimilarity } from '@/lib/utils/embeddings';
 import { logger } from '@/lib/logger';
 import { checkRateLimit } from '@/lib/rate-limit';
@@ -87,9 +88,11 @@ export async function POST(req: Request) {
         }
 
         // Fetch public ideas with embeddings, excluding the one we just saved
+        // Mismo filtro canónico que el resto del banco público: sin él, una idea de
+        // organización guardada sin userId aparecía en esta búsqueda (dic 2026).
         const queryFilter: any = {
             embedding: { $exists: true, $ne: [] },
-            $or: [{ userId: null }, { userId: { $exists: false } }]
+            ...SOLO_PUBLICAS,
         };
         if (savedIdeaId) {
             queryFilter._id = { $ne: savedIdeaId };

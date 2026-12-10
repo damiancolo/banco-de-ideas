@@ -7,6 +7,7 @@ import mongoose, { Schema, Document, Model } from 'mongoose';
 export interface IComment {
     text: string;
     createdAt: Date;
+    publishedBy?: string;                         // cuenta que lo publicó por el conector MCP
 }
 
 export interface IIdeaScope {
@@ -31,6 +32,12 @@ export interface IIdea extends Document {
     deletionAttempts: number;
     comments: IComment[];
     userId?: string | null;
+    /**
+     * Cuenta (id de NextAuth) que publicó esta idea PÚBLICA desde el conector MCP con OAuth.
+     * No confundir con `userId`, que marca las ideas PRIVADAS de esa cuenta: una idea con
+     * `userId` deja de ser pública. Nunca se muestra; sirve para responder de lo publicado.
+     */
+    publishedBy?: string;
     scope: IIdeaScope;
     source?: 'google-tasks';                 // origen de la idea si fue importada
     originalText?: string;                    // texto crudo original (ej. entrada del Task)
@@ -99,9 +106,14 @@ const IdeaSchema = new Schema<IIdea>(
             default: null,
             index: true
         },
+        publishedBy: {
+            type: String,
+            required: false,
+        },
         comments: [{
             text: { type: String, required: true },
-            createdAt: { type: Date, default: Date.now }
+            createdAt: { type: Date, default: Date.now },
+            publishedBy: { type: String, required: false },
         }],
         scope: {
             type: IdeaScopeSchema,
@@ -142,6 +154,9 @@ IdeaSchema.index({ createdAt: -1 });
 
 // Índice compuesto para ideas privadas por usuario
 IdeaSchema.index({ userId: 1, category: 1, createdAt: -1 });
+
+// Ideas publicadas por una cuenta desde el conector (página /conexiones)
+IdeaSchema.index({ publishedBy: 1, createdAt: -1 }, { sparse: true });
 
 // Índice para ideas organizacionales
 IdeaSchema.index({ 'scope.type': 1, 'scope.organizationId': 1, createdAt: -1 });

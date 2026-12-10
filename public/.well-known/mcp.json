@@ -17,7 +17,12 @@
         "banco://ideas/bisociaciones",
         "banco://stats"
     ],
-    "auth": "none",
+    "auth": {
+        "read": "none",
+        "write": "oauth2",
+        "metadata": "https://www.unbancodeideas.com/.well-known/oauth-protected-resource/mcp"
+    },
+    "connector_docs": "https://www.unbancodeideas.com/conector",
     "docs": "/llms.txt",
     "api": "/api/agent",
     "npm": "banco-de-ideas-mcp",
