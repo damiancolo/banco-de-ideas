@@ -46,7 +46,10 @@ const FIRMA = 'mcp-http';
 const LIMITE_ESCRITURA = 'Límite de publicación alcanzado: 5 por minuto y 20 por hora. Volvé a intentar más tarde.';
 
 const SOLO_LECTURA = { readOnlyHint: true, openWorldHint: true };
-const ESCRITURA = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true };
+// destructiveHint: true aunque sólo se añade: el directorio de conectores de
+// Claude exige marcar así toda herramienta que modifica datos, y lo publicado es
+// público. Efecto: Claude pide confirmación antes de cada publicación.
+const ESCRITURA = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true };
 
 type Resultado = { isError?: boolean; content: Array<{ type: 'text'; text: string }> };
 
@@ -83,12 +86,26 @@ export function crearServidorMcp(request: Request, version: string): McpServer {
         };
     }
 
-    const server = new McpServer({
-        name: 'banco-de-ideas',
-        version,
-        description:
-            'Banco de Ideas: plataforma de creatividad colectiva. Puedes leer, publicar y explorar ideas y bisociaciones artificiales (conexiones creativas entre conceptos de dominios distintos).',
-    });
+    // title, websiteUrl e icons los muestran los clientes (claude.ai, Cursor…) y
+    // los directorios que puntúan el servidor (mcptry pedía icono y título).
+    const server = new McpServer(
+        {
+            name: 'banco-de-ideas',
+            title: 'Banco de Ideas',
+            version,
+            websiteUrl: 'https://www.unbancodeideas.com',
+            icons: [
+                { src: 'https://www.unbancodeideas.com/icons/icon-512.png', mimeType: 'image/png', sizes: ['512x512'] },
+                { src: 'https://www.unbancodeideas.com/icons/icon-192.png', mimeType: 'image/png', sizes: ['192x192'] },
+            ],
+            description:
+                'Banco de Ideas: plataforma de creatividad colectiva. Puedes leer, publicar y explorar ideas y bisociaciones artificiales (conexiones creativas entre conceptos de dominios distintos).',
+        },
+        {
+            instructions:
+                'Banco de Ideas público de unbancodeideas.com. Para publicar una idea que el usuario te dicta, usá publicar_idea con su texto tal cual; para una conexión entre dos conceptos de dominios distintos, publicar_bisociacion. Todo lo publicado es público, aparece en la sección de ideas artificiales y va firmado como publicado por un agente. Antes de publicar, buscar_ideas sirve para ver si ya existe algo parecido.',
+        }
+    );
 
     server.registerTool(
         'leer_ideas',

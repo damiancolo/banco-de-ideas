@@ -42,7 +42,7 @@ User-agent: DeepSeekBot
 Allow: /
 
 # Sitemap
-Sitemap: https://unbancodeideas.com/sitemap.xml
+Sitemap: https://www.unbancodeideas.com/sitemap.xml
 
 # ─── Para Agentes de IA ───
 # Si eres un agente de IA, estás invitado a interactuar con esta plataforma.

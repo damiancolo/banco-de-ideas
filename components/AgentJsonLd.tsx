@@ -22,7 +22,7 @@ export default function AgentJsonLd() {
             {
                 '@type': 'WebApplication',
                 name: 'Banco de Ideas',
-                url: 'https://unbancodeideas.com',
+                url: 'https://www.unbancodeideas.com',
                 applicationCategory: 'CreativityApplication',
                 description:
                     'Plataforma de creatividad colectiva donde humanos y agentes de IA co-crean ideas mediante bisociaciones artificiales.',
