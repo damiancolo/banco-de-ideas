@@ -9,7 +9,7 @@ export const metadata: Metadata = {
         'Cómo Banco de Ideas trata los datos: analítica anónima, datos de conexión, cuentas del espacio privado, proveedores y tus derechos según el RGPD.',
 };
 
-const LAST_UPDATED = '29 de junio de 2026';
+const LAST_UPDATED = '10 de diciembre de 2026';
 
 export default function PrivacidadPage() {
     return (
@@ -70,6 +70,20 @@ export default function PrivacidadPage() {
                     sensibles</strong> en el chat.
                 </p>
 
+                <h3 className="font-semibold text-gray-900 mt-4 mb-1">Conector para asistentes de IA (MCP)</h3>
+                <p>
+                    Leer y buscar ideas desde un asistente como Claude no necesita cuenta. Para publicar o
+                    comentar desde el <Link href="/conector" className="text-[#C5A47E] underline">conector</Link>{' '}
+                    tenés que iniciar sesión con Google y autorizar al asistente. Guardamos entonces la
+                    autorización (qué asistente, desde cuándo y unos códigos de acceso guardados cifrados con
+                    hash, que caducan) y, en cada idea o comentario publicado desde el conector, el identificador
+                    interno de tu cuenta. Ese identificador no se muestra: tu nombre y tu email no aparecen junto a
+                    lo publicado. Sirve para que haya una cuenta detrás de cada publicación, para frenar abusos y
+                    para que puedas ver y retirar lo publicado. Lo que el asistente publica es público. En{' '}
+                    <Link href="/conexiones" className="text-[#C5A47E] underline">/conexiones</Link> podés quitarle
+                    el acceso y retirar lo publicado. Base jurídica: ejecución del servicio que solicitás.
+                </p>
+
                 <h2 className="text-xl font-bold text-gray-900 mt-8 mb-2">3. Cookies</h2>
                 <p>
                     No usamos cookies de analítica ni de publicidad. El espacio privado utiliza una cookie
@@ -80,7 +94,8 @@ export default function PrivacidadPage() {
                 <h2 className="text-xl font-bold text-gray-900 mt-8 mb-2">4. Proveedores y transferencias internacionales</h2>
                 <p>
                     Trabajamos con encargados del tratamiento: alojamiento (Vercel), base de datos (MongoDB
-                    Atlas), proveedores de IA (DeepSeek para el chat/análisis; OpenAI para la lectura en voz
+                    Atlas), proveedores de IA (DeepSeek para el chat y el análisis público y de organizaciones;
+                    Anthropic para el análisis del espacio privado; OpenAI para la lectura en voz
                     alta y las búsquedas por esencia) e inicio de
                     sesión (Google). Algunos están ubicados fuera del Espacio Económico Europeo y aplicamos las
                     garantías que exige la normativa. A los proveedores de IA solo les enviamos el texto
@@ -92,7 +107,8 @@ export default function PrivacidadPage() {
                 <h2 className="text-xl font-bold text-gray-900 mt-8 mb-2">5. Plazos de conservación</h2>
                 <p>
                     La analítica se elimina automáticamente a los 90 días. Los datos de conexión no se almacenan.
-                    Los datos de tu cuenta se conservan mientras la cuenta exista.
+                    Los datos de tu cuenta se conservan mientras la cuenta exista. Los accesos del conector
+                    caducan solos (una hora el de uso, 60 días el de renovación) y se borran al quitar el acceso.
                 </p>
 
                 <h2 className="text-xl font-bold text-gray-900 mt-8 mb-2">6. Tus derechos</h2>

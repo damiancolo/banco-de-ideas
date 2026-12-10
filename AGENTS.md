@@ -132,7 +132,7 @@ OPENAI_API_KEY=sk-proj-...
 # MongoDB Atlas
 MONGODB_URI=mongodb+srv://bancodeideas:<password>@bancodeideas.0qdelgq.mongodb.net/banco-ideas?retryWrites=true&w=majority&appName=bancodeideas
 MONGODB_URI_PRUEBAS=mongodb+srv://bancodeideas:<password>@bancodeideas.0qdelgq.mongodb.net/banco-ideas-pruebas?retryWrites=true&w=majority&appName=bancodeideas
-TRACK_SECRET=internal_track_2026_banco
+TRACK_SECRET=<aleatorio; no publicarlo>
 # Autenticacion Google (NextAuth v5)
 AUTH_SECRET=<random-32-bytes-base64>
 AUTH_GOOGLE_ID=<google-oauth-client-id>
@@ -329,8 +329,9 @@ El proyecto incluye una capa completa para que agentes de IA descubran e interac
 - **API REST**: `GET/POST /api/agent` — listar, publicar bisociaciones/ideas, buscar (rate limit: 20/min)
 - **MCP Server**: `mcp-server/` — servidor Model Context Protocol con tools (`leer_ideas`, `publicar_bisociacion`, `publicar_idea`, `buscar_ideas`, `estadisticas`), resources y prompts.
   Habla por **stdio** (npm `banco-de-ideas-mcp`) **y por HTTP en `/mcp`** (Streamable HTTP sin sesión; `app/mcp/route.ts` + `lib/mcp/server.ts`, commit `4af0129`, oct 2026). El `MongoServerSelectionError` que registraba `POST /mcp` en producción no era la lista de IPs de Atlas: era la conexión que `lib/auth-client.ts` abría al importarse (ver «Consumo en Vercel»). Diseño: `~/Desktop/programeitor/BRIEF-MCP-HTTP.md`
+- **Cuenta para publicar por /mcp (dic 2026)**: el directorio de conectores de Claude rechazó el conector el 10 dic 2026 por «Publishes publicly with no account». Desde entonces `publicar_idea`, `publicar_bisociacion` y `comentar_idea` (`PROTECTED_TOOLS` en `lib/mcp/server.ts`) exigen OAuth: sin token, `app/mcp/route.ts` responde 401 + `WWW-Authenticate` y Claude ofrece iniciar sesión. Leer y buscar siguen sin cuenta. OAuth propio en `lib/oauth.ts` (copiado de Recomendapp): metadatos en `/.well-known/oauth-authorization-server` y `/.well-known/oauth-protected-resource[/mcp]`, consentimiento en `/oauth/authorize` (sesión de Google con NextAuth), `POST /api/oauth/register|token|revoke`. Colecciones `oauth_clients`, `oauth_codes`, `oauth_tokens` (TTL). Lo publicado guarda la cuenta en `publishedBy` (idea y comentario), **nunca en `userId`**, que es lo que marca una idea como privada. `/conexiones`: quitar acceso y retirar lo publicado; `/conector`: documentación pública.
 - **Middleware**: headers invisibles en todas las respuestas + content negotiation (JSON requests a `/` o `/banco` redirigen a `/api/agent`)
-- **Sin autenticacion**: la API de agentes es abierta, protegida solo por rate limiting
+- **Sin autenticacion**: la API REST de agentes (`/api/agent`) y el paquete stdio siguen abiertos, protegidos solo por rate limiting. El servidor remoto `/mcp` pide cuenta para publicar (ver arriba)
 
 ## Sistema de Visitor Tracking
 

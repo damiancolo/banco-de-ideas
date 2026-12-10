@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 
-export default function GoogleSignInButton() {
+export default function GoogleSignInButton({ callbackUrl = "/privado" }: { callbackUrl?: string } = {}) {
     const [status, setStatus] = useState<string | null>(null);
 
     async function handleClick() {
         setStatus("Redirigiendo a Google...");
         try {
-            await signIn("google", { callbackUrl: "/privado" });
+            await signIn("google", { callbackUrl });
         } catch (err) {
             setStatus(`Error: ${err instanceof Error ? err.message : String(err)}`);
         }
