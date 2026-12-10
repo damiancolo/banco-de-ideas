@@ -46,7 +46,10 @@ const FIRMA = 'mcp-http';
 const LIMITE_ESCRITURA = 'Límite de publicación alcanzado: 5 por minuto y 20 por hora. Volvé a intentar más tarde.';
 
 const SOLO_LECTURA = { readOnlyHint: true, openWorldHint: true };
-const ESCRITURA = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true };
+// destructiveHint: true aunque sólo se añade: el directorio de conectores de
+// Claude exige marcar así toda herramienta que modifica datos, y lo publicado es
+// público. Efecto: Claude pide confirmación antes de cada publicación.
+const ESCRITURA = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true };
 
 type Resultado = { isError?: boolean; content: Array<{ type: 'text'; text: string }> };
 
