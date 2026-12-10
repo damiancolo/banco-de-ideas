@@ -28,6 +28,15 @@ function getDateFilter(range: string): Date | null {
     }
 }
 
+/** Inicio y fin de un día natural en Madrid, como instantes UTC. */
+function madridDayRange(day: string): { start: Date; end: Date } | null {
+    const noon = new Date(`${day}T12:00:00Z`);
+    if (Number.isNaN(noon.getTime())) return null;
+    const start = madridStartOfToday(noon);
+    const end = madridStartOfToday(new Date(noon.getTime() + 24 * 60 * 60 * 1000));
+    return { start, end };
+}
+
 type Counted = { _id: string; count: number };
 
 export async function GET(request: Request) {
@@ -46,9 +55,15 @@ export async function GET(request: Request) {
         const site = url.searchParams.get('site') || 'unbancodeideas';
         const since = getDateFilter(range);
 
-        const matchStage = since
-            ? { timestamp: { $gte: since }, site }
-            : { site };
+        // ?day=AAAA-MM-DD: sólo ese día (hora de Madrid), para estudiar picos.
+        const day = url.searchParams.get('day');
+        const dayRange = day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? madridDayRange(day) : null;
+
+        const matchStage = dayRange
+            ? { timestamp: { $gte: dayRange.start, $lt: dayRange.end }, site }
+            : since
+              ? { timestamp: { $gte: since }, site }
+              : { site };
 
         const dia = { $dateToString: { format: '%Y-%m-%d', date: '$timestamp', timezone: TZ } };
         const porTipo = (...tipos: string[]) => ({ ...matchStage, visitorType: { $in: tipos } });
