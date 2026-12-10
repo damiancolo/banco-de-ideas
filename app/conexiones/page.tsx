@@ -8,7 +8,7 @@ import { listGrants, revokeGrant } from '@/lib/oauth';
 import { deleteIdeaPublishedBy, getIdeasPublishedBy } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Aplicaciones conectadas · Banco de Ideas', robots: { index: false } };
+export const metadata: Metadata = { title: 'Aplicaciones conectadas', robots: { index: false } };
 
 async function quitarAcceso(form: FormData) {
     'use server';

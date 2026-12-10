@@ -10,7 +10,7 @@ import { checkAuthorizeRequest, errorRedirect, originFromHeaders, type Authorize
 import { approve, deny } from './actions';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Autorizar acceso · Banco de Ideas', robots: { index: false } };
+export const metadata: Metadata = { title: 'Autorizar acceso', robots: { index: false } };
 
 const FIELDS = ['client_id', 'redirect_uri', 'response_type', 'state', 'code_challenge', 'code_challenge_method', 'scope', 'resource'] as const;
 

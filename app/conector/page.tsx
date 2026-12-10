@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-    title: 'Conector para Claude y otros asistentes · Banco de Ideas',
+    title: 'Conector para Claude y otros asistentes',
     description:
         'Usa el Banco de Ideas desde Claude u otro asistente de IA: lee y busca ideas públicas y, con tu cuenta, publica ideas y bisociaciones.',
     alternates: { canonical: 'https://www.unbancodeideas.com/conector' },
