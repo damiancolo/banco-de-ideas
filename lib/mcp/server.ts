@@ -118,7 +118,7 @@ export function crearServidorMcp(request: Request, version: string): McpServer {
                 limit: z.number().int().min(1).max(100).default(20).describe('Número máximo de ideas'),
                 offset: z.number().int().min(0).optional().describe('Cuántas ideas saltar (paginación)'),
             },
-            annotations: SOLO_LECTURA,
+            annotations: { ...SOLO_LECTURA, title: 'Leer ideas' },
         },
         herramienta('leer_ideas', 'lectura', async ({ category, limit, offset }: { category: 'user' | 'bisociation' | 'all'; limit: number; offset?: number }) => {
             const filtro = category === 'all' ? undefined : category;
@@ -151,7 +151,7 @@ export function crearServidorMcp(request: Request, version: string): McpServer {
             title: 'Leer una idea',
             description: 'Lee una idea concreta por su id, con sus comentarios.',
             inputSchema: { id: z.string().describe('Id de la idea (24 caracteres hexadecimales)') },
-            annotations: SOLO_LECTURA,
+            annotations: { ...SOLO_LECTURA, title: 'Leer una idea' },
         },
         herramienta('leer_idea', 'lectura', async ({ id }: { id: string }) => {
             const { getPublicIdeaById } = await db();
@@ -181,7 +181,7 @@ export function crearServidorMcp(request: Request, version: string): McpServer {
                 insight: z.string().describe('La conexión creativa entre ambos conceptos'),
                 tags: z.array(z.string()).optional().describe('Tags opcionales (ej: ["diseño", "programación"])'),
             },
-            annotations: ESCRITURA,
+            annotations: { ...ESCRITURA, title: 'Publicar bisociación' },
         },
         herramienta(
             'publicar_bisociacion',
@@ -217,7 +217,7 @@ export function crearServidorMcp(request: Request, version: string): McpServer {
                 texto: z.string().describe('El texto de la idea'),
                 tags: z.array(z.string()).optional().describe('Tags opcionales'),
             },
-            annotations: ESCRITURA,
+            annotations: { ...ESCRITURA, title: 'Publicar idea' },
         },
         herramienta('publicar_idea', 'escritura', async ({ texto, tags }: { texto: string; tags?: string[] }) => {
             if (!esTexto(texto)) return fallo('Se requiere texto.');
@@ -248,7 +248,7 @@ export function crearServidorMcp(request: Request, version: string): McpServer {
                 id: z.string().describe('Id de la idea a comentar (24 caracteres hexadecimales)'),
                 texto: z.string().min(1).max(1000).describe('El comentario'),
             },
-            annotations: ESCRITURA,
+            annotations: { ...ESCRITURA, title: 'Comentar una idea' },
         },
         herramienta('comentar_idea', 'escritura', async ({ id, texto }: { id: string; texto: string }) => {
             if (pareceAtaque(texto)) return fallo(MENSAJE_RECHAZO);
@@ -270,7 +270,7 @@ export function crearServidorMcp(request: Request, version: string): McpServer {
             title: 'Buscar ideas',
             description: 'Busca ideas en el Banco de Ideas por palabras clave.',
             inputSchema: { query: z.string().describe('Texto de búsqueda') },
-            annotations: SOLO_LECTURA,
+            annotations: { ...SOLO_LECTURA, title: 'Buscar ideas' },
         },
         herramienta('buscar_ideas', 'escritura', async ({ query }: { query: string }) => {
             if (!esTexto(query) || query.trim().length > 200) return fallo('query es obligatorio y de hasta 200 caracteres.');
@@ -290,7 +290,7 @@ export function crearServidorMcp(request: Request, version: string): McpServer {
             title: 'Estadísticas del banco',
             description: 'Obtiene estadísticas del Banco de Ideas: total de ideas, bisociaciones, etc.',
             inputSchema: {},
-            annotations: SOLO_LECTURA,
+            annotations: { ...SOLO_LECTURA, title: 'Estadísticas del banco' },
         },
         herramienta('estadisticas', 'lectura', async () => {
             const { getPublicIdeaStats } = await db();
