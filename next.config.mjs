@@ -3,6 +3,17 @@ const nextConfig = {
     typescript: {
         ignoreBuildErrors: false,
     },
+    // Rutas que buscan revisores, escáneres y clientes MCP antiguos (dic 2026).
+    async redirects() {
+        return [
+            { source: '/privacy', destination: '/privacidad', permanent: true },
+            { source: '/privacy-policy', destination: '/privacidad', permanent: true },
+            { source: '/legal/privacy', destination: '/privacidad', permanent: true },
+            { source: '/politica-de-privacidad', destination: '/privacidad', permanent: true },
+            // El transporte SSE ya no existe: el servidor MCP está en /mcp (Streamable HTTP).
+            { source: '/sse', destination: '/mcp', permanent: true },
+        ];
+    },
     async headers() {
         return [
             {
