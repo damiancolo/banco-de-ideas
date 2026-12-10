@@ -124,7 +124,7 @@ export async function savePrivateIdeaFromTask(params: {
  * `userId` (lo que hace `saveOrganizationIdea` cuando no recibe uno) se colaba
  * al banco público: una al filtrar por categoría y otra al buscar por texto.
  */
-const SOLO_PUBLICAS: QueryFilter<IIdea> = {
+export const SOLO_PUBLICAS: QueryFilter<IIdea> = {
     $or: [{ userId: null }, { userId: { $exists: false } }],
     $nor: [{ 'scope.type': 'organization' }, { 'scope.type': 'private' }],
 };
@@ -300,7 +300,8 @@ export async function getPublicIdeaStats(): Promise<{
  */
 export async function saveIdea(
     text: string,
-    category: 'user' | 'bisociation' = 'user'
+    category: 'user' | 'bisociation' = 'user',
+    publishedBy?: string
 ): Promise<SavedIdea> {
     // Validación de entrada
     if (!text || typeof text !== 'string') {
@@ -319,7 +320,7 @@ export async function saveIdea(
 
     try {
         await connectDB();
-        const idea = await Idea.create({ text: trimmedText, category });
+        const idea = await Idea.create({ text: trimmedText, category, ...(publishedBy ? { publishedBy } : {}) });
         return toSavedIdea(idea);
     } catch (error) {
         console.error('Error saving idea:', error);
@@ -431,7 +432,7 @@ export async function highlightIdea(id: string): Promise<boolean> {
 /**
  * Añade un comentario a una idea
  */
-export async function addComment(id: string, text: string): Promise<boolean> {
+export async function addComment(id: string, text: string, publishedBy?: string): Promise<boolean> {
     if (!id || !text || !/^[0-9a-fA-F]{24}$/.test(id)) return false;
 
     try {
@@ -442,7 +443,8 @@ export async function addComment(id: string, text: string): Promise<boolean> {
                 $push: {
                     comments: {
                         text: text.trim(),
-                        createdAt: new Date()
+                        createdAt: new Date(),
+                        ...(publishedBy ? { publishedBy } : {}),
                     }
                 }
             },
@@ -761,4 +763,21 @@ export async function saveOrganizationIdea(
         console.error('Error saving organization idea:', error);
         throw new Error('No se pudo guardar la idea de la organización.');
     }
+}
+
+// ─── Lo publicado por una cuenta desde el conector MCP (página /conexiones) ───
+
+/** Ideas públicas que una cuenta publicó desde el conector, las más nuevas primero. */
+export async function getIdeasPublishedBy(publishedBy: string, limit = 100): Promise<SavedIdea[]> {
+    await connectDB();
+    const ideas = await Idea.find({ publishedBy, ...SOLO_PUBLICAS }).sort({ createdAt: -1 }).limit(limit).lean().exec();
+    return ideas.map(toSavedIdea);
+}
+
+/** Retira una idea publicada desde el conector. Sólo la cuenta que la publicó puede hacerlo. */
+export async function deleteIdeaPublishedBy(id: string, publishedBy: string): Promise<boolean> {
+    if (!/^[a-f\d]{24}$/i.test(id) || !publishedBy) return false;
+    await connectDB();
+    const result = await Idea.findOneAndDelete({ _id: id, publishedBy, ...SOLO_PUBLICAS });
+    return !!result;
 }
