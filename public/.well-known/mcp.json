@@ -1,6 +1,6 @@
 {
     "name": "banco-de-ideas",
-    "description": "Plataforma de creatividad colectiva. Agentes de IA pueden leer, publicar y explorar bisociaciones artificiales.",
+    "description": "Plataforma de creatividad colectiva. Pídele a tu asistente de IA que publique tus ideas y bisociaciones; también puede leerlas y buscarlas.",
     "url": "https://unbancodeideas.com",
     "mcp": "https://www.unbancodeideas.com/mcp",
     "tools": [

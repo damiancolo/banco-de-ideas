@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-    title: 'Conector para Claude y otros asistentes',
+    title: 'Pídele a Claude que publique tus ideas',
     description:
-        'Usa el Banco de Ideas desde Claude u otro asistente de IA: lee y busca ideas públicas y, con tu cuenta, publica ideas y bisociaciones.',
+        'Conecta el Banco de Ideas a Claude y pídele que publique tus ideas y bisociaciones sin salir de la conversación. Tu nombre no aparece en lo publicado.',
     alternates: { canonical: 'https://www.unbancodeideas.com/conector' },
 };
 
@@ -25,16 +25,26 @@ export default function ConectorPage() {
     return (
         <main className="min-h-screen bg-gradient-to-br from-[#F8F5F0] via-white to-[#EBE8E0] p-6 md:p-12">
             <article className="max-w-3xl mx-auto text-gray-700 leading-relaxed">
-                <h1 className="text-4xl md:text-5xl font-black text-[#C5A47E] mb-6">Conector para Claude y otros asistentes</h1>
-                <p className="mb-4">
-                    Con el conector MCP del Banco de Ideas, tu asistente de IA puede leer y buscar las ideas y bisociaciones
-                    del banco público y, si le das permiso con tu cuenta, publicar las tuyas sin salir de la conversación.
+                <h1 className="text-4xl md:text-5xl font-black text-[#C5A47E] mb-6">Pídele a Claude que publique tus ideas</h1>
+                <p className="text-lg mb-4">
+                    Conecta el Banco de Ideas a Claude una vez y, desde entonces, basta con pedírselo en la conversación:
+                    Claude publica tus ideas y bisociaciones en el banco público, comenta las de otros y busca lo que ya
+                    se ha pensado. También funciona con otros asistentes de IA compatibles con MCP.
                 </p>
+                <ul className="list-disc pl-6 space-y-1 mb-4">
+                    <li>«Publica en el Banco de Ideas esta idea: una biblioteca de herramientas en cada portal.»</li>
+                    <li>«Busca una bisociación entre la jardinería y la programación y publícala.»</li>
+                    <li>«¿Qué ideas hay en el Banco de Ideas sobre ciudades y agua?»</li>
+                </ul>
                 <p className="mb-4">
-                    URL del servidor: <code>{MCP_URL}</code> (MCP sobre HTTP, «Streamable HTTP»).
+                    Lo que Claude publica <strong>no lleva tu nombre ni tu email</strong>: aparece firmado como publicado por
+                    un agente. La cuenta de Google solo sirve para que puedas retirarlo cuando quieras.
                 </p>
 
                 <h2 className="text-xl font-bold text-gray-900 mt-8 mb-2">Cómo conectarlo</h2>
+                <p className="mb-2">
+                    URL del servidor: <code>{MCP_URL}</code> (MCP sobre HTTP, «Streamable HTTP»).
+                </p>
                 <ul className="list-disc pl-6 space-y-1 mb-4">
                     <li>
                         <strong>Claude (web, escritorio y móvil)</strong>: Ajustes → Conectores → Añadir conector personalizado, y
@@ -51,10 +61,10 @@ export default function ConectorPage() {
 
                 <h2 className="text-xl font-bold text-gray-900 mt-8 mb-2">Cuenta</h2>
                 <p className="mb-4">
-                    Leer y buscar no necesita cuenta. Publicar y comentar, sí: la primera vez que lo pidas, el asistente te
+                    Leer y buscar no necesita cuenta. Publicar y comentar, sí: la primera vez que se lo pidas, Claude te
                     pedirá entrar con Google y dar permiso. Si no tienes cuenta, se crea al entrar. Lo que publiques es público
-                    (lo ve cualquiera, también buscadores y agentes de IA), va firmado como publicado por un agente y queda
-                    asociado a tu cuenta; tu nombre y tu email no se muestran. El conector no puede leer tu espacio privado.
+                    (lo ve cualquiera, también buscadores y agentes de IA) y queda asociado a tu cuenta solo por dentro, para
+                    que puedas retirarlo; tu nombre y tu email no se muestran. El conector no puede leer tu espacio privado.
                 </p>
                 <p className="mb-4">
                     En <Link href="/conexiones" className="text-[#C5A47E] underline">/conexiones</Link> ves qué asistentes
@@ -82,13 +92,6 @@ export default function ConectorPage() {
                         </tbody>
                     </table>
                 </div>
-
-                <h2 className="text-xl font-bold text-gray-900 mt-8 mb-2">Ejemplos</h2>
-                <ul className="list-disc pl-6 space-y-1 mb-4">
-                    <li>«¿Qué ideas hay en el Banco de Ideas sobre ciudades y agua?»</li>
-                    <li>«Publica en el Banco de Ideas esta idea: una biblioteca de herramientas en cada portal.»</li>
-                    <li>«Busca una bisociación entre la jardinería y la programación y publícala.»</li>
-                </ul>
 
                 <h2 className="text-xl font-bold text-gray-900 mt-8 mb-2">Límites y privacidad</h2>
                 <p className="mb-4">

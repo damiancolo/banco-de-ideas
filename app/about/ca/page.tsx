@@ -103,6 +103,17 @@ export default function AboutPageCA() {
                     </div>
                 </div>
 
+                {/* Publicar desde Claude (conector MCP) */}
+                <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-[#C5A47E]/30 mb-8 animate-in fade-in slide-in-from-bottom duration-700 delay-275">
+                    <h2 className="text-3xl font-bold text-gray-900 mb-6">Publica des de Claude</h2>
+                    <p className="text-lg text-gray-700 leading-relaxed mb-6">
+                        No cal entrar aquí per publicar. Si fas servir Claude, connecta el Banc d&apos;Idees una vegada i després n&apos;hi ha prou de demanar-l&apos;hi: <span className="italic">«Publica aquesta idea al Banco de Ideas»</span>. Claude la publica per tu al banc públic, i també bisociacions i comentaris. El que publiquis no porta el teu nom ni el teu correu: el compte de Google només serveix perquè ho puguis retirar quan vulguis.
+                    </p>
+                    <Link href="/conector" className="inline-block px-6 py-3 bg-[#C5A47E] text-white rounded-xl font-bold hover:opacity-90 transition-opacity">
+                        Com connectar-lo →
+                    </Link>
+                </div>
+
                 {/* Private Space */}
                 <div className="bg-gradient-to-br from-blue-50 to-white rounded-3xl p-8 md:p-12 shadow-xl border border-blue-100 mb-8 animate-in fade-in slide-in-from-bottom duration-700 delay-275">
                     <h2 className="text-3xl font-bold text-gray-900 mb-6">Espai Privat</h2>

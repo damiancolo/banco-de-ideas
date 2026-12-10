@@ -13,6 +13,7 @@ Plataforma web para capturar, analizar y expandir ideas usando Inteligencia Arti
 - **Chat inteligente**: Conversación contextual para madurar ideas
 - **Búsqueda semántica**: Encuentra ideas por significado, no solo por palabras clave
 - **Espacio privado**: Banco personal por usuario, autenticado con Google, invisible para el resto
+- **Publicar desde Claude**: conectando el Banco de Ideas a Claude (u otro asistente MCP), basta con pedirle «publica esta idea» — ver [/conector](https://www.unbancodeideas.com/conector)
 - **PWA instalable**: Funciona como app nativa en iPhone (Safari) y Android (Chrome) — icono en pantalla de inicio, sin browser
 - **IA personalizable**: El espacio privado usa Claude Opus 5. Si querés otro modelo, escribinos
 

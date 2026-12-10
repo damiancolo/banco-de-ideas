@@ -33,9 +33,15 @@ export default async function BancoPage() {
 
     return (
         <main className="min-h-screen bg-[#F8F5F0] p-6 md:p-12 relative">
-            <div className="max-w-4xl mx-auto flex items-center justify-between mb-12">
-                <div />
-                <div className="flex items-center gap-3">
+            {/* En móvil el enlace baja a su propia línea, debajo del buscador */}
+            <div className="max-w-4xl mx-auto flex flex-wrap-reverse items-center justify-between gap-3 mb-12">
+                <Link
+                    href="/conector"
+                    className="text-sm text-gray-500 hover:text-[#C5A47E] transition-colors"
+                >
+                    Pídele a Claude que publique aquí →
+                </Link>
+                <div className="ml-auto flex items-center gap-3">
                     <Link
                         href="/banco/semantic"
                         className="px-4 py-2 flex items-center gap-2 rounded-full bg-white border border-gray-200 text-gray-600 hover:text-[#C5A47E] hover:border-[#C5A47E] transition-all text-sm font-medium"

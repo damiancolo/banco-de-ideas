@@ -103,6 +103,17 @@ export default function AboutPageEN() {
                     </div>
                 </div>
 
+                {/* Publicar desde Claude (conector MCP) */}
+                <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-[#C5A47E]/30 mb-8 animate-in fade-in slide-in-from-bottom duration-700 delay-275">
+                    <h2 className="text-3xl font-bold text-gray-900 mb-6">Publish from Claude</h2>
+                    <p className="text-lg text-gray-700 leading-relaxed mb-6">
+                        You don&apos;t need to come here to publish. If you use Claude, connect the Idea Bank once and then just ask: <span className="italic">“Publish this idea in the Banco de Ideas”</span>. Claude publishes it to the public bank for you, along with bisociations and comments. What you publish never shows your name or email: your Google account only lets you remove it whenever you want.
+                    </p>
+                    <Link href="/conector" className="inline-block px-6 py-3 bg-[#C5A47E] text-white rounded-xl font-bold hover:opacity-90 transition-opacity">
+                        How to connect it →
+                    </Link>
+                </div>
+
                 {/* Private Space */}
                 <div className="bg-gradient-to-br from-blue-50 to-white rounded-3xl p-8 md:p-12 shadow-xl border border-blue-100 mb-8 animate-in fade-in slide-in-from-bottom duration-700 delay-275">
                     <h2 className="text-3xl font-bold text-gray-900 mb-6">Private Space</h2>

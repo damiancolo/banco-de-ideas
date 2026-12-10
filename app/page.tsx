@@ -90,6 +90,9 @@ export default function Home() {
           Herramienta inteligente para capturar ideas, generar bisociaciones (conexiones creativas)
           y recibir análisis de viabilidad en tiempo real. Tu co-piloto para la innovación.
         </p>
+        <p>
+          También puedes pedirle a Claude que publique tus ideas aquí: conecta el Banco de Ideas en <a href="/conector">/conector</a>.
+        </p>
       </div>
 
       <Lightbulb pulse={ideasGuardadas} />
@@ -142,6 +145,10 @@ export default function Home() {
             </Link>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-2 text-[11px] text-gray-400">
+            <Link href="/conector" className="hover:text-[#C5A47E] transition-colors">
+              Publica desde Claude
+            </Link>
+            <span aria-hidden="true">·</span>
             <Link href="/privacidad" className="hover:text-[#C5A47E] transition-colors">
               Privacidad
             </Link>
