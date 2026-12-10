@@ -10,6 +10,8 @@ import { madridStartOfToday } from '@/lib/visits';
 const TZ = 'Europe/Madrid';
 // 'bot' es el valor viejo (antes de separar tipos): se lee como ai_crawler.
 const CRAWLER_TYPES = ['ai_crawler', 'bot'];
+// Nuestros propios dominios: pasar de una página a otra no es una «fuente».
+const OWN_HOSTS = ['unbancodeideas.com', 'recomendapp.com', 'banco-de-ideas.vercel.app', 'recomendapp.vercel.app'];
 
 function getDateFilter(range: string): Date | null {
     const now = new Date();
@@ -71,6 +73,8 @@ export async function GET(request: Request) {
             countries,
             recentVisits,
             v2Since,
+            topReferrers,
+            directCount,
         ] = await Promise.all([
             Visit.countDocuments(matchStage),
 
@@ -108,6 +112,36 @@ export async function GET(request: Request) {
 
             // Desde cuándo rige la clasificación nueva (primer registro con visitorId).
             Visit.findOne({ site, visitorId: { $ne: null } }).sort({ timestamp: 1 }).select('timestamp').lean(),
+
+            // Fuentes: dominio de la página de procedencia de las personas, sin
+            // contar la navegación dentro de nuestros propios sitios.
+            Visit.aggregate([
+                { $match: { ...humanos, referrer: { $nin: [null, ''] } } },
+                {
+                    $project: {
+                        host: {
+                            $toLower: {
+                                $ifNull: [
+                                    {
+                                        $let: {
+                                            vars: { m: { $regexFind: { input: '$referrer', regex: /^[a-z][a-z0-9+.-]*:\/\/(?:www\.)?([^/:?#]+)/i } } },
+                                            in: { $arrayElemAt: ['$$m.captures', 0] },
+                                        },
+                                    },
+                                    'otro',
+                                ],
+                            },
+                        },
+                    },
+                },
+                { $match: { host: { $nin: OWN_HOSTS } } },
+                { $group: { _id: '$host', count: { $sum: 1 } } },
+                { $sort: { count: -1 as const } },
+                { $limit: 10 },
+            ]),
+
+            // Visitas de personas sin página de procedencia (enlace directo, app, marcador).
+            Visit.countDocuments({ ...humanos, referrer: { $in: [null, ''] } }),
         ]);
 
         const count = (...tipos: string[]) =>
@@ -143,6 +177,8 @@ export async function GET(request: Request) {
             browsers: (browsers as Counted[]).map((b) => ({ name: b._id, count: b.count })),
             devices: (devices as Counted[]).map((d) => ({ type: d._id, count: d.count })),
             countries: (countries as Counted[]).map((c) => ({ code: c._id, count: c.count })),
+            topReferrers: (topReferrers as Counted[]).map((r) => ({ host: r._id, count: r.count })),
+            directCount: directCount as number,
             recentVisits,
         }, {
             // Cifras públicas y agregadas: la CDN de Vercel guarda la respuesta 60 s
