@@ -25,6 +25,8 @@ interface TrackerData {
     browsers: { name: string; count: number }[];
     devices: { type: string; count: number }[];
     countries: { code: string; count: number }[];
+    topReferrers?: { host: string; count: number }[];
+    directCount?: number;
     recentVisits: {
         _id: string;
         timestamp: string;
@@ -405,6 +407,28 @@ function TrackerContent() {
                                             <Bar dataKey="count" fill={GOLD_LIGHT} radius={[0, 4, 4, 0]} barSize={16} />
                                         </BarChart>
                                     </ResponsiveContainer>
+                                ) : (
+                                    <p className="text-center text-[#333]/40 py-10 text-sm">Sin datos</p>
+                                )}
+                            </ChartCard>
+                        </div>
+
+                        {/* ─── Fuentes ─── */}
+                        <div className="mt-4">
+                            <ChartCard title="De donde llegan las personas">
+                                {(data.topReferrers?.length ?? 0) > 0 || (data.directCount ?? 0) > 0 ? (
+                                    <ul className="space-y-1 text-xs">
+                                        <li className="flex justify-between py-1 px-3">
+                                            <span className="text-[#333]/70">Directo (sin pagina de procedencia)</span>
+                                            <span className="font-medium">{data.directCount ?? 0}</span>
+                                        </li>
+                                        {(data.topReferrers ?? []).map((r) => (
+                                            <li key={r.host} className="flex justify-between py-1 px-3">
+                                                <span className="text-[#333]/70">{r.host}</span>
+                                                <span className="font-medium">{r.count}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
                                 ) : (
                                     <p className="text-center text-[#333]/40 py-10 text-sm">Sin datos</p>
                                 )}
