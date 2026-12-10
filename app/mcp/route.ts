@@ -1,5 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { crearServidorMcp } from '@/lib/mcp/server';
+import { crearServidorMcp, PROTECTED_TOOLS } from '@/lib/mcp/server';
+import { originFromHeaders, resourceUrl, SCOPE } from '@/lib/oauth';
 import { logger } from '@/lib/logger';
 
 /**
@@ -13,6 +14,12 @@ import { logger } from '@/lib/logger';
  *
  * El paquete npm `banco-de-ideas-mcp` (stdio) sigue existiendo para clientes
  * que no hablan HTTP remoto.
+ *
+ * Autenticación perezosa (como Recomendapp): initialize, tools/list y las
+ * herramientas de lectura funcionan sin token. Si se llama a una herramienta
+ * de PROTECTED_TOOLS (publicar o comentar) sin token, se responde 401 con
+ * WWW-Authenticate antes de que corra el SDK, y Claude ofrece iniciar sesión.
+ * OAuth propio en lib/oauth.ts (Google por debajo, con NextAuth).
  * ============================================================
  */
 
@@ -25,8 +32,8 @@ const VERSION = '1.1.0';
 const CORS_HEADERS = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, Last-Event-ID',
-    'Access-Control-Expose-Headers': 'Mcp-Session-Id, Mcp-Protocol-Version',
+    'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, Mcp-Protocol-Version, Mcp-Session-Id, Last-Event-ID',
+    'Access-Control-Expose-Headers': 'Mcp-Session-Id, Mcp-Protocol-Version, WWW-Authenticate',
 };
 
 function conCors(response: Response): Response {
@@ -35,8 +42,58 @@ function conCors(response: Response): Response {
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+function llamaHerramientaProtegida(body: unknown): boolean {
+    const mensajes = Array.isArray(body) ? body : [body];
+    return mensajes.some((m) => {
+        if (!m || typeof m !== 'object') return false;
+        const msg = m as { method?: unknown; params?: { name?: unknown } };
+        return msg.method === 'tools/call' && typeof msg.params?.name === 'string' && PROTECTED_TOOLS.has(msg.params.name);
+    });
+}
+
+function noAutorizado(origin: string, descripcion: string): Response {
+    // La cabecera va en ASCII; la explicación en español va en el cuerpo.
+    const header =
+        `Bearer error="invalid_token", error_description="Authentication required", ` +
+        `resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp", scope="${SCOPE}"`;
+    return conCors(
+        Response.json(
+            { error: 'invalid_token', error_description: descripcion },
+            { status: 401, headers: { 'WWW-Authenticate': header } }
+        )
+    );
+}
+
 export async function POST(request: Request) {
-    const server = crearServidorMcp(request, VERSION);
+    const origin = originFromHeaders(request.headers);
+    const authz = request.headers.get('authorization') || '';
+    const token = authz.toLowerCase().startsWith('bearer ') ? authz.slice(7).trim() : '';
+
+    // El cuerpo se lee una vez y se reenvía igual al transporte.
+    const crudo = await request.text();
+    let cuerpo: unknown;
+    try {
+        cuerpo = JSON.parse(crudo);
+    } catch {
+        cuerpo = undefined;
+    }
+
+    let cuenta: string | undefined;
+    if (token) {
+        // Carga perezosa: sólo quien trae token paga la conexión a la base (ver lib/mcp/server.ts).
+        const { verifyAccessToken } = await import('@/lib/oauth');
+        const verificado = await verifyAccessToken(token).catch(() => null);
+        // Token caducado o emitido para otro recurso: 401 para que el cliente lo renueve.
+        if (!verificado || verificado.resource !== resourceUrl(origin)) {
+            return noAutorizado(origin, 'Token inválido o caducado');
+        }
+        cuenta = verificado.userId;
+    } else if (llamaHerramientaProtegida(cuerpo)) {
+        return noAutorizado(origin, 'Publicar y comentar necesitan iniciar sesión en el Banco de Ideas');
+    }
+
+    const reenviada = new Request(request.url, { method: 'POST', headers: request.headers, body: crudo });
+    const server = crearServidorMcp(reenviada, VERSION, cuenta);
     const transport = new WebStandardStreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
@@ -44,7 +101,7 @@ export async function POST(request: Request) {
 
     try {
         await server.connect(transport);
-        return conCors(await transport.handleRequest(request));
+        return conCors(await transport.handleRequest(reenviada));
     } catch (error) {
         logger.error('MCP /mcp error:', error);
         return conCors(
