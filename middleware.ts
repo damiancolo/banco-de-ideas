@@ -83,9 +83,14 @@ function detectDeviceType(ua: string): 'mobile' | 'tablet' | 'desktop' {
     return 'desktop';
 }
 
+// Rutas que sólo piden los escáneres de vulnerabilidades (WordPress, PHP, credenciales...).
+// Llegan con user-agent de navegador y se contaban como personas (p. ej. 28 oct 2026).
+const SCANNER_PATH = /(^|\/)(wp-|wordpress|wp$|xmlrpc|phpinfo|phpmyadmin|cgi-bin|_profiler|\.env|\.git|aws|cloudformation|bedrock|debug|admin\.php)|\.php$/i;
+
 // ─── Should track this path? ───
 function shouldTrack(path: string): boolean {
     if (path.startsWith('/api/')) return false;
+    if (SCANNER_PATH.test(path)) return false;
     // El servidor MCP registra sus llamadas como 'agent'. Lo que cuelga de /mcp
     // (p. ej. /mcp/server-card) son sondeos de directorios, no visitas.
     if (path === '/mcp' || path.startsWith('/mcp/')) return false;
