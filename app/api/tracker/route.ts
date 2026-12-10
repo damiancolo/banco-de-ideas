@@ -138,10 +138,14 @@ export async function GET(request: Request) {
                 { $group: { _id: '$host', count: { $sum: 1 } } },
                 { $sort: { count: -1 as const } },
                 { $limit: 10 },
-            ]),
+            ]).catch((e) => {
+                // Si esta agregación fallara, el resto del panel sigue funcionando.
+                logger.error('Error agregando fuentes del tracker:', e);
+                return [];
+            }),
 
             // Visitas de personas sin página de procedencia (enlace directo, app, marcador).
-            Visit.countDocuments({ ...humanos, referrer: { $in: [null, ''] } }),
+            Visit.countDocuments({ ...humanos, referrer: { $in: [null, ''] } }).catch(() => 0),
         ]);
 
         const count = (...tipos: string[]) =>
