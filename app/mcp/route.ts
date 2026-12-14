@@ -1,6 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { crearServidorMcp, PROTECTED_TOOLS } from '@/lib/mcp/server';
-import { originFromHeaders, resourceUrl, SCOPE } from '@/lib/oauth';
+import { originFromHeaders, resourceUrl, SCOPE, type VerifiedToken } from '@/lib/oauth';
 import { logger } from '@/lib/logger';
 
 /**
@@ -42,6 +42,32 @@ function conCors(response: Response): Response {
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+function llamaHerramienta(body: unknown): boolean {
+    const mensajes = Array.isArray(body) ? body : [body];
+    return mensajes.some((m) => !!m && typeof m === 'object' && (m as { method?: unknown }).method === 'tools/call');
+}
+
+/** Cuánto se recuerda en memoria un token ya comprobado. */
+const MEMORIA_TOKEN_MS = 60_000;
+const tokensVistos = new Map<string, { verificado: VerifiedToken; hasta: number }>();
+
+/** Comprueba el token contra la base como mucho una vez por minuto y por instancia. */
+async function verificarConMemoria(token: string): Promise<VerifiedToken | null> {
+    // Carga perezosa: sólo quien llama a una herramienta con token paga la conexión a la base.
+    const { verifyAccessToken, sha256 } = await import('@/lib/oauth');
+    const clave = sha256(token);
+    const ahora = Date.now();
+    const visto = tokensVistos.get(clave);
+    if (visto && visto.hasta > ahora && visto.verificado.expiresAt * 1000 > ahora) return visto.verificado;
+    tokensVistos.delete(clave);
+    const verificado = await verifyAccessToken(token).catch(() => null);
+    if (verificado) {
+        if (tokensVistos.size > 500) tokensVistos.clear();
+        tokensVistos.set(clave, { verificado, hasta: ahora + MEMORIA_TOKEN_MS });
+    }
+    return verificado;
+}
+
 function llamaHerramientaProtegida(body: unknown): boolean {
     const mensajes = Array.isArray(body) ? body : [body];
     return mensajes.some((m) => {
@@ -79,10 +105,10 @@ export async function POST(request: Request) {
     }
 
     let cuenta: string | undefined;
-    if (token) {
-        // Carga perezosa: sólo quien trae token paga la conexión a la base (ver lib/mcp/server.ts).
-        const { verifyAccessToken } = await import('@/lib/oauth');
-        const verificado = await verifyAccessToken(token).catch(() => null);
+    // Sólo las llamadas a herramientas necesitan saber quién llama. El saludo de cada
+    // sesión (initialize, notificaciones, tools/list) no comprueba el token ni abre la base.
+    if (token && llamaHerramienta(cuerpo)) {
+        const verificado = await verificarConMemoria(token);
         // Token caducado o emitido para otro recurso: 401 para que el cliente lo renueve.
         if (!verificado || verificado.resource !== resourceUrl(origin)) {
             return noAutorizado(origin, 'Token inválido o caducado');

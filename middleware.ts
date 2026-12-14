@@ -9,8 +9,10 @@ import type { NextFetchEvent, NextRequest } from 'next/server';
  * Este middleware:
  * 1. Clasifica: persona, rastreador de IA, otro bot (buscadores, curl, previews…)
  * 2. Envía datos de visita a /api/track (MongoDB) via fire-and-forget
- * 3. Añade headers HTTP para agentes de IA
- * 4. Content negotiation para agentes que piden JSON
+ * 3. Content negotiation para agentes que piden JSON
+ *
+ * Sólo corre en páginas (ver el matcher al final). Las cabeceras HTTP para agentes
+ * de IA y el CORS de /api/agent están en next.config.mjs.
  *
  * Nota: Edge Runtime — no puede usar Mongoose directamente,
  * por eso envía POST a /api/track que corre en Node.js.
@@ -190,14 +192,8 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
         );
     }
 
-    // ─── Headers invisibles para agentes de IA ───
-    response.headers.set('X-AI-Agent-API', '/api/agent');
-    response.headers.set('X-AI-Capabilities', 'read,write,search');
-    response.headers.set('X-AI-Docs', '/llms.txt');
-    // Servidor MCP por HTTP (Streamable HTTP). El paquete npm banco-de-ideas-mcp
-    // sigue disponible para clientes que sólo hablan stdio.
-    response.headers.set('X-AI-MCP', '/mcp');
-    response.headers.set('X-AI-Plugin', '/.well-known/ai-plugin.json');
+    // Las cabeceras X-AI-* para agentes y el CORS de /api/agent se sirven desde
+    // next.config.mjs (headers), sin ejecutar este middleware.
 
     // ─── Content Negotiation ───
     const accept = request.headers.get('accept') || '';
@@ -211,28 +207,23 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
         return NextResponse.redirect(agentUrl);
     }
 
-    // ─── CORS para la API de agentes ───
-    if (path.startsWith('/api/agent')) {
-        response.headers.set('Access-Control-Allow-Origin', '*');
-        response.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-        response.headers.set('Access-Control-Allow-Headers', 'Content-Type');
-    }
-
     return response;
 }
 
 /**
- * Matcher: aplica a todas las rutas excepto archivos estáticos
+ * Matcher: sólo páginas.
+ *
+ * Quedan fuera /api/*, /mcp, /.well-known/* y los archivos estáticos. Hasta dic 2026
+ * el middleware corría también en esas rutas, donde no registra visitas ni negocia
+ * contenido: sólo añadía cabeceras. Cada llamada a /mcp o a /api/track arrancaba
+ * además el middleware, y eso era el 70 % del Fluid Active CPU del proyecto
+ * (1 h 50 min de 2 h 37 min en 30 días). Las cabeceras viven ahora en next.config.mjs.
+ *
+ * Si se añade aquí lógica que una ruta de API necesite, no ampliar el matcher sin
+ * medir antes el consumo en Vercel → Usage → Fluid Active CPU → Type.
  */
 export const config = {
     matcher: [
-        /*
-         * Match all request paths except:
-         * - _next/static (static files)
-         * - _next/image (image optimization files)
-         * - favicon.ico (favicon file)
-         * - archivos estáticos con extensión
-         */
-        '/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)',
+        '/((?!api/|mcp$|mcp/|\\.well-known/|_next/static|_next/image|favicon.ico|.*\\..*).*)',
     ],
 };
