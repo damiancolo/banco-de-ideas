@@ -330,7 +330,8 @@ El proyecto incluye una capa completa para que agentes de IA descubran e interac
 - **MCP Server**: `mcp-server/` — servidor Model Context Protocol con tools (`leer_ideas`, `publicar_bisociacion`, `publicar_idea`, `buscar_ideas`, `estadisticas`), resources y prompts.
   Habla por **stdio** (npm `banco-de-ideas-mcp`) **y por HTTP en `/mcp`** (Streamable HTTP sin sesión; `app/mcp/route.ts` + `lib/mcp/server.ts`, commit `4af0129`, oct 2026). El `MongoServerSelectionError` que registraba `POST /mcp` en producción no era la lista de IPs de Atlas: era la conexión que `lib/auth-client.ts` abría al importarse (ver «Consumo en Vercel»). Diseño: `~/Desktop/programeitor/BRIEF-MCP-HTTP.md`
 - **Cuenta para publicar por /mcp (dic 2026)**: el directorio de conectores de Claude rechazó el conector el 10 dic 2026 por «Publishes publicly with no account». Desde entonces `publicar_idea`, `publicar_bisociacion` y `comentar_idea` (`PROTECTED_TOOLS` en `lib/mcp/server.ts`) exigen OAuth: sin token, `app/mcp/route.ts` responde 401 + `WWW-Authenticate` y Claude ofrece iniciar sesión. Leer y buscar siguen sin cuenta. OAuth propio en `lib/oauth.ts` (copiado de Recomendapp): metadatos en `/.well-known/oauth-authorization-server` y `/.well-known/oauth-protected-resource[/mcp]`, consentimiento en `/oauth/authorize` (sesión de Google con NextAuth), `POST /api/oauth/register|token|revoke`. Colecciones `oauth_clients`, `oauth_codes`, `oauth_tokens` (TTL). Lo publicado guarda la cuenta en `publishedBy` (idea y comentario), **nunca en `userId`**, que es lo que marca una idea como privada. `/conexiones`: quitar acceso y retirar lo publicado; `/conector`: documentación pública.
-- **Middleware**: headers invisibles en todas las respuestas + content negotiation (JSON requests a `/` o `/banco` redirigen a `/api/agent`)
+- **Headers invisibles** (`X-AI-*`) en todas las respuestas: los pone `next.config.mjs`, no el middleware (dic 2026)
+- **Middleware** (sólo páginas): content negotiation (JSON requests a `/` o `/banco` redirigen a `/api/agent`) y registro de visitas
 - **Sin autenticacion**: la API REST de agentes (`/api/agent`) y el paquete stdio siguen abiertos, protegidos solo por rate limiting. El servidor remoto `/mcp` pide cuenta para publicar (ver arriba)
 
 ## Sistema de Visitor Tracking
@@ -410,6 +411,12 @@ que deshacerlo:
 | **Los «otros bots» no se registran** | `middleware.ts` | Cada visita registrada es una invocación extra de `/api/track`. |
 | **`/api/tracker` se cachea 60 s en la CDN** | `app/api/tracker/route.ts` | El panel se refresca solo cada minuto y lanzaba 12 agregaciones cada vez. |
 | **`/icon` y `/opengraph-image` son estáticos** | `app/icon.tsx`, `app/opengraph-image.tsx` | Con `runtime = 'edge'` se dibujaban en cada petición. |
+| **El middleware sólo corre en páginas** (14 dic 2026) | `middleware.ts` (matcher), `next.config.mjs` (headers) | Corría también en `/api/*`, `/mcp` y `/.well-known/*`, donde sólo añadía cabeceras. Era el **70 %** del CPU del proyecto (1 h 50 min de 2 h 37 min en 30 días), porque cada llamada a `/mcp` y cada `/api/track` lo arrancaba. Las cabeceras `X-AI-*` y el CORS de `/api/agent` se sirven ahora desde `next.config.mjs`, sin ejecutar nada. |
+| **`/mcp` sólo comprueba el token en `tools/call`** (14 dic 2026) | `app/mcp/route.ts` | Claude manda el token también en `initialize` y `tools/list` de cada sesión; cada uno abría la base. La comprobación se recuerda 60 s por instancia. |
+
+El 14 dic 2026 la cuenta llegó al 100 % (4 h 4 min). Para ver quién gasta: Vercel → Usage →
+Fluid Active CPU → pestaña **Type** separa `middleware` de `function`; Observability →
+Functions da el reparto por ruta (sólo 12 h en el plan gratuito).
 
 Para comprobarlo tras un cambio: `npm run build` debe listar `/icon` y
 `/opengraph-image` con `○`, y en Vercel → Logs no debe aparecer
