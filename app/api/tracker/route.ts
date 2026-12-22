@@ -65,6 +65,9 @@ export async function GET(request: Request) {
               ? { timestamp: { $gte: since }, site }
               : { site };
 
+        // Las rutas /unirse/<token> viejas siguen en la base: no se publican.
+        const sinInvitaciones = { ...matchStage, path: { $not: /^\/unirse(\/|$)/i } };
+
         const dia = { $dateToString: { format: '%Y-%m-%d', date: '$timestamp', timezone: TZ } };
         const porTipo = (...tipos: string[]) => ({ ...matchStage, visitorType: { $in: tipos } });
         const humanos = porTipo('human');
@@ -114,12 +117,12 @@ export async function GET(request: Request) {
 
             Visit.aggregate(top({ ...porTipo(...CRAWLER_TYPES), botName: { $ne: null } }, 'botName', 10)),
             Visit.aggregate(top({ ...porTipo('agent'), botName: { $ne: null } }, 'botName', 10)),
-            Visit.aggregate(top({ ...matchStage, visitorType: { $ne: 'agent' } }, 'path', 10)),
+            Visit.aggregate(top({ ...sinInvitaciones, visitorType: { $ne: 'agent' } }, 'path', 10)),
             Visit.aggregate(top({ ...humanos, browser: { $ne: null } }, 'browser')),
             Visit.aggregate(top(humanos, 'deviceType')),
             Visit.aggregate(top({ ...matchStage, country: { $ne: null } }, 'country', 15)),
 
-            Visit.find(matchStage)
+            Visit.find(sinInvitaciones)
                 .sort({ timestamp: -1 })
                 .limit(20)
                 .select('timestamp path visitorType botName browser deviceType country')
