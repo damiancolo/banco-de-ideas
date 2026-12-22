@@ -99,6 +99,7 @@ function shouldTrack(path: string): boolean {
     if (path === '/icon' || path === '/opengraph-image') return false; // imágenes, no páginas
     if (path.startsWith('/_next/')) return false;
     if (path === '/tracker') return false; // don't track the dashboard itself
+    if (/^\/unirse(\/|$)/i.test(path)) return false; // invitaciones: la ruta lleva el token
     if (path.includes('.')) return false; // static files
     return true;
 }
